@@ -12,6 +12,7 @@ var target_answer := ""
 var target_letters: Array = []
 var target_hint := ""
 var level_completed := false
+var next_button: Button
 
 func _ready() -> void:
 	current_level = int(get_tree().root.get_meta("selected_level", 1))
@@ -50,8 +51,8 @@ func _letters_can_make_answer() -> bool:
 	for value in target_letters:
 		var letter := str(value)
 		available[letter] = int(available.get(letter, 0)) + 1
-	for value in target_answer.split("", false):
-		var letter := str(value)
+	for index in range(target_answer.length()):
+		var letter := target_answer.substr(index, 1)
 		if int(available.get(letter, 0)) <= 0:
 			return false
 		available[letter] = int(available[letter]) - 1
@@ -134,6 +135,20 @@ func _build_screen() -> void:
 	status_label.add_theme_font_size_override("font_size", 19)
 	layout.add_child(status_label)
 
+	next_button = Button.new()
+	next_button.text = "مرحله بعد"
+	next_button.custom_minimum_size = Vector2(0, 60)
+	next_button.add_theme_font_size_override("font_size", 24)
+	next_button.visible = false
+	next_button.pressed.connect(_on_next_pressed)
+	layout.add_child(next_button)
+
+	var levels_button := Button.new()
+	levels_button.text = "بازگشت به انتخاب مرحله"
+	levels_button.custom_minimum_size = Vector2(0, 52)
+	levels_button.pressed.connect(_on_levels_pressed)
+	layout.add_child(levels_button)
+
 func _on_letter_pressed(letter: String, button: Button) -> void:
 	if level_completed or selected_letters.size() >= target_answer.length() or button.disabled:
 		return
@@ -159,6 +174,10 @@ func _check_answer() -> void:
 		level_completed = true
 		status_label.text = "آفرین! جواب درست است."
 		LevelProgressScript.complete_level(current_level)
+		if current_level < 1000:
+			next_button.visible = true
+		else:
+			status_label.text = "تبریک! همه ۱۰۰۰ مرحله را تمام کردی."
 	else:
 		status_label.text = "جواب درست نیست؛ دوباره تلاش کن."
 
@@ -170,3 +189,12 @@ func _reset_answer() -> void:
 		button.disabled = false
 	_update_answer_display()
 	status_label.text = "دوباره امتحان کن."
+
+func _on_next_pressed() -> void:
+	if not level_completed or current_level >= 1000:
+		return
+	get_tree().root.set_meta("selected_level", current_level + 1)
+	get_tree().change_scene_to_file("res://scenes/question.tscn")
+
+func _on_levels_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/level_select.tscn")
