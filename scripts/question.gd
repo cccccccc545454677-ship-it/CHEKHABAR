@@ -14,6 +14,7 @@ var target_hint := ""
 var level_completed := false
 var next_button: Button
 var score_label: Label
+var coins_label: Label
 
 func _ready() -> void:
 	current_level = int(get_tree().root.get_meta("selected_level", 1))
@@ -81,6 +82,18 @@ func _build_screen() -> void:
 	layout.add_theme_constant_override("margin_top", 42)
 	layout.add_theme_constant_override("margin_bottom", 32)
 	add_child(layout)
+
+	coins_label = Label.new()
+	coins_label.text = "سکه: " + str(Economy.get_balance())
+	coins_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	coins_label.add_theme_font_size_override("font_size", 22)
+	layout.add_child(coins_label)
+
+	var shop_button := Button.new()
+	shop_button.text = "فروشگاه سکه"
+	shop_button.custom_minimum_size = Vector2(0, 48)
+	shop_button.pressed.connect(_show_coin_shop)
+	layout.add_child(shop_button)
 
 	score_label = Label.new()
 	score_label.text = "امتیاز: " + str(LevelProgressScript.get_score())
@@ -180,8 +193,11 @@ func _check_answer() -> void:
 	if answer == target_answer:
 		level_completed = true
 		status_label.text = "آفرین! جواب درست است."
-		LevelProgressScript.complete_level(current_level)
+		var newly_completed := LevelProgressScript.complete_level(current_level)
+		if newly_completed:
+			Economy.add_coins(Economy.LEVEL_REWARD, "level_reward_" + str(current_level))
 		score_label.text = "امتیاز: " + str(LevelProgressScript.get_score())
+		coins_label.text = "سکه: " + str(Economy.get_balance())
 		if current_level < 1000:
 			next_button.visible = true
 		else:
@@ -206,3 +222,10 @@ func _on_next_pressed() -> void:
 
 func _on_levels_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/level_select.tscn")
+
+func _show_coin_shop() -> void:
+	var shop := AcceptDialog.new()
+	shop.title = "فروشگاه سکه"
+	shop.dialog_text = "بسته‌های سکه:\n۱۰۰ سکه — ۱٬۰۰۰٬۰۰۰ تومان\n۵۰۰ سکه — ۵٬۰۰۰٬۰۰۰ تومان\n۱٬۰۰۰ سکه — ۱۰٬۰۰۰٬۰۰۰ تومان\n۵٬۰۰۰ سکه — ۵۰٬۰۰۰٬۰۰۰ تومان\n۱۰٬۰۰۰ سکه — ۱۰۰٬۰۰۰٬۰۰۰ تومان\n\nپرداخت واقعی هنوز متصل نیست؛ خرید در این نسخه انجام نمی‌شود."
+	add_child(shop)
+	shop.popup_centered()
