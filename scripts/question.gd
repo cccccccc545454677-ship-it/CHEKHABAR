@@ -172,27 +172,37 @@ func _build_screen() -> void:
 	letters_card.add_child(letters_content)
 
 	var letters_title := Label.new()
-	letters_title.text = "حروف"
+	letters_title.text = "حروف را لمس کن یا روی آن‌ها بکش"
 	letters_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	letters_title.add_theme_font_size_override("font_size", 20)
 	letters_content.add_child(letters_title)
 
-	var letters_grid := GridContainer.new()
-	letters_grid.columns = 3
-	letters_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	letters_grid.add_theme_constant_override("h_separation", 10)
-	letters_grid.add_theme_constant_override("v_separation", 10)
-	letters_content.add_child(letters_grid)
+	var wheel := Control.new()
+	wheel.custom_minimum_size = Vector2(300, 300)
+	wheel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	letters_content.add_child(wheel)
 
-	for letter_value in target_letters:
-		var letter := str(letter_value)
+	var circle := Panel.new()
+	circle.position = Vector2(10, 10)
+	circle.size = Vector2(280, 280)
+	var circle_style := StyleBoxFlat.new()
+	circle_style.bg_color = Color("#A95D26")
+	circle_style.border_color = Color("#E7B45A")
+	circle_style.set_border_width_all(5)
+	circle_style.set_corner_radius_all(140)
+	circle.add_theme_stylebox_override("panel", circle_style)
+	wheel.add_child(circle)
+
+	var letter_count := maxi(1, target_letters.size())
+	for index in range(target_letters.size()):
+		var letter := str(target_letters[index])
 		var button := Button.new()
 		button.text = letter
-		button.custom_minimum_size = Vector2(0, 66)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.add_theme_font_size_override("font_size", 27)
-		button.pressed.connect(_on_letter_pressed.bind(letter, button))
-		letters_grid.add_child(button)
+		button.size = Vector2(66, 66)
+		button.add_theme_font_size_override("font_size", 29)
+		var angle := -PI / 2.0 + (TAU * float(index) / float(letter_count))
+		button.position = Vector2(150 + cos(angle) * 92 - 33, 150 + sin(angle) * 92 - 33)
+		wheel.add_child(button)
 		letter_buttons.append(button)
 
 	var hints_card := _make_card()
@@ -246,7 +256,7 @@ func _build_screen() -> void:
 	layout.add_child(status_label)
 
 	next_button = Button.new()
-	next_button.text = "مرحله بعد"
+	next_button.text = "ادامه"
 	next_button.custom_minimum_size = Vector2(0, 58)
 	next_button.add_theme_font_size_override("font_size", 23)
 	next_button.visible = false
@@ -371,17 +381,44 @@ func _use_full_answer_hint() -> void:
 func _complete_current_level(message: String) -> void:
 	if level_completed:
 		return
-	level_completed = true
-	status_label.text = message
 	var newly_completed := Economy.complete_level(current_level)
 	if not newly_completed:
-		status_label.text = "این مرحله قبلاً ثبت شده یا ذخیره‌سازی ناموفق بود."
+		status_label.text = "ثبت مرحله ناموفق بود؛ دوباره تلاش کن."
+		return
+	level_completed = true
+	status_label.text = "تبریک! پایان مرحله %d\nبسیار عالی!\n%s\nجایزه: ۱۰ سکه و ۱۰ امتیاز" % [current_level, message]
 	score_label.text = "امتیاز: " + str(LevelProgressScript.get_score())
 	coins_label.text = "سکه: " + str(Economy.get_balance())
 	if current_level < 1000:
 		next_button.visible = true
 	else:
-		status_label.text = "تبریک! همه ۱۰۰۰ مرحله را تمام کردی."
+		status_label.text = "تبریک! همه ۱۰۰۰ مرحله را تمام کردی.\nجایزه: ۱۰ سکه و ۱۰ امتیاز"
+
+var drag_active := false
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			drag_active = true
+			_select_letter_at(event.position)
+		else:
+			drag_active = false
+	elif event is InputEventScreenDrag and drag_active:
+		_select_letter_at(event.position)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			drag_active = true
+			_select_letter_at(event.position)
+		else:
+			drag_active = false
+	elif event is InputEventMouseMotion and drag_active:
+		_select_letter_at(event.position)
+
+func _select_letter_at(position: Vector2) -> void:
+	for button in letter_buttons:
+		if not button.disabled and button.get_global_rect().has_point(position):
+			_on_letter_pressed(button.text, button)
+			return
 
 func _on_letter_pressed(letter: String, button: Button) -> void:
 	if level_completed or selected_letters.size() >= target_answer.length() or button.disabled:
