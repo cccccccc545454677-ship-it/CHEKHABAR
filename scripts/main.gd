@@ -74,36 +74,8 @@ func _on_start_pressed() -> void:
 func _show_coin_shop() -> void:
 	var shop := AcceptDialog.new()
 	shop.title = "دکان سکه"
-	shop.dialog_text = ""
-	shop.min_size = Vector2i(320, 440)
-	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 12)
-	shop.add_child(content)
-
-	var heading := Label.new()
-	heading.text = "بسته‌های سکه"
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 24)
-	content.add_child(heading)
-
-	var packages := [
-		{"coins": 100, "price": "۱٬۰۰۰٬۰۰۰ تومان"},
-		{"coins": 500, "price": "۵٬۰۰۰٬۰۰۰ تومان"},
-		{"coins": 1000, "price": "۱۰٬۰۰۰٬۰۰۰ تومان"},
-		{"coins": 5000, "price": "۵۰٬۰۰۰٬۰۰۰ تومان"},
-		{"coins": 10000, "price": "۱۰۰٬۰۰۰٬۰۰۰ تومان"}
-	]
-	for item in packages:
-		var row := Label.new()
-		row.text = "%s سکه     %s" % [str(item["coins"]), str(item["price"])]
-		row.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		row.add_theme_font_size_override("font_size", 18)
-		content.add_child(row)
-
-	var notice := Label.new()
-	notice.text = "خرید واقعی هنوز فعال نشده است."
-	notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	content.add_child(notice)
+	shop.dialog_text = "بسته‌های سکه\n\n۱۰۰ سکه     ۱٬۰۰۰٬۰۰۰ تومان\n۵۰۰ سکه     ۵٬۰۰۰٬۰۰۰ تومان\n۱۰۰۰ سکه     ۱۰٬۰۰۰٬۰۰۰ تومان\n۵۰۰۰ سکه     ۵۰٬۰۰۰٬۰۰۰ تومان\n۱۰۰۰۰ سکه     ۱۰۰٬۰۰۰٬۰۰۰ تومان\n\nخرید واقعی هنوز فعال نشده است."
+	shop.min_size = Vector2i(560, 480)
+	shop.size = Vector2i(560, 480)
 	add_child(shop)
-	shop.popup_centered()
+	shop.popup_centered(Vector2i(560, 480))
