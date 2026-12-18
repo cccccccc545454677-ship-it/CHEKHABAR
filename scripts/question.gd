@@ -82,14 +82,24 @@ func _build_screen() -> void:
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
+	# تمام محتوای صفحه داخل اسکرول عمودی قرار می‌گیرد تا در گوشی‌های کوچک بریده نشود.
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+
+	var margins := MarginContainer.new()
+	margins.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margins.add_theme_constant_override("margin_left", 20)
+	margins.add_theme_constant_override("margin_right", 20)
+	margins.add_theme_constant_override("margin_top", 28)
+	margins.add_theme_constant_override("margin_bottom", 28)
+	scroll.add_child(margins)
+
 	var layout := VBoxContainer.new()
-	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layout.add_theme_constant_override("separation", 20)
-	layout.add_theme_constant_override("margin_left", 24)
-	layout.add_theme_constant_override("margin_right", 24)
-	layout.add_theme_constant_override("margin_top", 42)
-	layout.add_theme_constant_override("margin_bottom", 32)
-	add_child(layout)
+	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	layout.add_theme_constant_override("separation", 16)
+	margins.add_child(layout)
 
 	coins_label = Label.new()
 	coins_label.text = "سکه: " + str(Economy.get_balance())
