@@ -209,6 +209,12 @@ func _use_one_letter_hint() -> void:
 		status_label.text = "جای خالی باقی نمانده است."
 		return
 
+	# راهنمای حرف فقط وقتی اجرا شود که حروف قبلی، ابتدای پاسخ درست باشند.
+	for i in range(selected_letters.size()):
+		if selected_letters[i] != target_answer.substr(i, 1):
+			status_label.text = "اول حروف اشتباه را پاک کن، سپس از این راهنما استفاده کن."
+			return
+
 	var wanted := target_answer.substr(index, 1)
 	var matching_button: Button
 	for button in letter_buttons:
