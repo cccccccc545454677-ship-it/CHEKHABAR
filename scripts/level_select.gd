@@ -101,7 +101,7 @@ func _refresh_page() -> void:
 		child.queue_free()
 
 	var first_level := current_page * LEVELS_PER_PAGE + 1
-	var last_level := min(first_level + LEVELS_PER_PAGE - 1, TOTAL_LEVELS)
+	var last_level: int = mini(first_level + LEVELS_PER_PAGE - 1, TOTAL_LEVELS)
 	for level_number in range(first_level, last_level + 1):
 		var button := Button.new()
 		button.text = str(level_number)
