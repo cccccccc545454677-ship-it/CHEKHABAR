@@ -45,3 +45,8 @@ func spend_coins(amount: int, transaction_id: String) -> bool:
 		push_error("ذخیره خرج سکه‌ها ناموفق بود.")
 		return false
 	return true
+
+func has_transaction(transaction_id: String) -> bool:
+	var config := ConfigFile.new()
+	config.load(SAVE_PATH)
+	return bool(config.get_value(TRANSACTIONS_SECTION, transaction_id, false))
