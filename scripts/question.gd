@@ -13,6 +13,7 @@ var target_letters: Array = []
 var target_hint := ""
 var level_completed := false
 var next_button: Button
+var score_label: Label
 
 func _ready() -> void:
 	current_level = int(get_tree().root.get_meta("selected_level", 1))
@@ -80,6 +81,12 @@ func _build_screen() -> void:
 	layout.add_theme_constant_override("margin_top", 42)
 	layout.add_theme_constant_override("margin_bottom", 32)
 	add_child(layout)
+
+	score_label = Label.new()
+	score_label.text = "امتیاز: " + str(LevelProgressScript.get_score())
+	score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	score_label.add_theme_font_size_override("font_size", 22)
+	layout.add_child(score_label)
 
 	var heading := Label.new()
 	heading.text = "مرحله " + str(current_level)
@@ -174,6 +181,7 @@ func _check_answer() -> void:
 		level_completed = true
 		status_label.text = "آفرین! جواب درست است."
 		LevelProgressScript.complete_level(current_level)
+		score_label.text = "امتیاز: " + str(LevelProgressScript.get_score())
 		if current_level < 1000:
 			next_button.visible = true
 		else:
