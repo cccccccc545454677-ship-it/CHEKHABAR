@@ -82,7 +82,6 @@ func _build_screen() -> void:
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
-	# تمام محتوای صفحه داخل اسکرول عمودی قرار می‌گیرد تا در گوشی‌های کوچک بریده نشود.
 	var scroll := ScrollContainer.new()
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -90,22 +89,56 @@ func _build_screen() -> void:
 
 	var margins := MarginContainer.new()
 	margins.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	margins.add_theme_constant_override("margin_left", 20)
-	margins.add_theme_constant_override("margin_right", 20)
-	margins.add_theme_constant_override("margin_top", 28)
-	margins.add_theme_constant_override("margin_bottom", 28)
+	margins.add_theme_constant_override("margin_left", 16)
+	margins.add_theme_constant_override("margin_right", 16)
+	margins.add_theme_constant_override("margin_top", 20)
+	margins.add_theme_constant_override("margin_bottom", 24)
 	scroll.add_child(margins)
 
 	var layout := VBoxContainer.new()
 	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	layout.add_theme_constant_override("separation", 16)
+	layout.add_theme_constant_override("separation", 14)
 	margins.add_child(layout)
 
+	var header := _make_card()
+	layout.add_child(header)
+	var header_content := VBoxContainer.new()
+	header_content.add_theme_constant_override("separation", 8)
+	header.add_child(header_content)
+
+	var heading := Label.new()
+	heading.text = "چه خبر؟"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 30)
+	header_content.add_child(heading)
+
+	var stage_label := Label.new()
+	stage_label.text = "مرحله %d از ۱۰۰۰" % current_level
+	stage_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stage_label.add_theme_font_size_override("font_size", 20)
+	header_content.add_child(stage_label)
+
+	var stats := HBoxContainer.new()
+	stats.add_theme_constant_override("separation", 10)
+	layout.add_child(stats)
+
+	var score_card := _make_card()
+	score_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stats.add_child(score_card)
+	score_label = Label.new()
+	score_label.text = "امتیاز: " + str(LevelProgressScript.get_score())
+	score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	score_label.add_theme_font_size_override("font_size", 19)
+	score_card.add_child(score_label)
+
+	var coins_card := _make_card()
+	coins_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stats.add_child(coins_card)
 	coins_label = Label.new()
 	coins_label.text = "سکه: " + str(Economy.get_balance())
 	coins_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	coins_label.add_theme_font_size_override("font_size", 22)
-	layout.add_child(coins_label)
+	coins_label.add_theme_font_size_override("font_size", 19)
+	coins_card.add_child(coins_label)
 
 	var shop_button := Button.new()
 	shop_button.text = "فروشگاه سکه"
@@ -113,98 +146,135 @@ func _build_screen() -> void:
 	shop_button.pressed.connect(_show_coin_shop)
 	layout.add_child(shop_button)
 
-	score_label = Label.new()
-	score_label.text = "امتیاز: " + str(LevelProgressScript.get_score())
-	score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	score_label.add_theme_font_size_override("font_size", 22)
-	layout.add_child(score_label)
-
-	var heading := Label.new()
-	heading.text = "مرحله " + str(current_level)
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 32)
-	layout.add_child(heading)
+	var prompt_card := _make_card()
+	layout.add_child(prompt_card)
+	var prompt_content := VBoxContainer.new()
+	prompt_content.add_theme_constant_override("separation", 8)
+	prompt_card.add_child(prompt_content)
 
 	var prompt := Label.new()
 	prompt.text = "حروف را مرتب کن و کلمه را بساز"
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	prompt.add_theme_font_size_override("font_size", 23)
-	layout.add_child(prompt)
+	prompt.add_theme_font_size_override("font_size", 21)
+	prompt_content.add_child(prompt)
 
 	answer_label = Label.new()
 	answer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	answer_label.add_theme_font_size_override("font_size", 38)
-	layout.add_child(answer_label)
+	answer_label.add_theme_font_size_override("font_size", 34)
+	answer_label.add_theme_color_override("font_color", UITheme.ACCENT)
+	prompt_content.add_child(answer_label)
 	_update_answer_display()
+
+	var letters_card := _make_card()
+	layout.add_child(letters_card)
+	var letters_content := VBoxContainer.new()
+	letters_content.add_theme_constant_override("separation", 10)
+	letters_card.add_child(letters_content)
+
+	var letters_title := Label.new()
+	letters_title.text = "حروف"
+	letters_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	letters_title.add_theme_font_size_override("font_size", 20)
+	letters_content.add_child(letters_title)
 
 	var letters_grid := GridContainer.new()
 	letters_grid.columns = 3
-	letters_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	letters_grid.add_theme_constant_override("h_separation", 12)
-	letters_grid.add_theme_constant_override("v_separation", 12)
-	layout.add_child(letters_grid)
+	letters_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	letters_grid.add_theme_constant_override("h_separation", 10)
+	letters_grid.add_theme_constant_override("v_separation", 10)
+	letters_content.add_child(letters_grid)
 
 	for letter_value in target_letters:
 		var letter := str(letter_value)
 		var button := Button.new()
 		button.text = letter
-		button.custom_minimum_size = Vector2(82, 70)
-		button.add_theme_font_size_override("font_size", 28)
+		button.custom_minimum_size = Vector2(0, 66)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 27)
 		button.pressed.connect(_on_letter_pressed.bind(letter, button))
 		letters_grid.add_child(button)
 		letter_buttons.append(button)
 
+	var hints_card := _make_card()
+	layout.add_child(hints_card)
+	var hints_content := VBoxContainer.new()
+	hints_content.add_theme_constant_override("separation", 9)
+	hints_card.add_child(hints_content)
+
 	var hints_title := Label.new()
 	hints_title.text = "راهنماها"
 	hints_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	layout.add_child(hints_title)
+	hints_title.add_theme_font_size_override("font_size", 21)
+	hints_content.add_child(hints_title)
+
 	hint_letter_button = Button.new()
-	hint_letter_button.text = "نمایش یک حرف (۲۰ سکه)"
+	hint_letter_button.text = "نمایش یک حرف  |  ۲۰ سکه"
+	hint_letter_button.custom_minimum_size.y = 50
 	hint_letter_button.pressed.connect(_use_one_letter_hint)
-	layout.add_child(hint_letter_button)
+	hints_content.add_child(hint_letter_button)
+
 	hint_remove_button = Button.new()
-	hint_remove_button.text = "حذف حروف اضافی (۴۰ سکه)"
+	hint_remove_button.text = "حذف حروف اضافی  |  ۴۰ سکه"
+	hint_remove_button.custom_minimum_size.y = 50
 	hint_remove_button.pressed.connect(_use_remove_extra_hint)
-	layout.add_child(hint_remove_button)
+	hints_content.add_child(hint_remove_button)
+
 	hint_answer_button = Button.new()
-	hint_answer_button.text = "نمایش پاسخ کامل (۱۰۰ سکه)"
+	hint_answer_button.text = "نمایش پاسخ کامل  |  ۱۰۰ سکه"
+	hint_answer_button.custom_minimum_size.y = 50
 	hint_answer_button.pressed.connect(_use_full_answer_hint)
-	layout.add_child(hint_answer_button)
+	hints_content.add_child(hint_answer_button)
 
 	var check_button := Button.new()
 	check_button.text = "بررسی جواب"
-	check_button.custom_minimum_size = Vector2(0, 64)
-	check_button.add_theme_font_size_override("font_size", 24)
+	check_button.custom_minimum_size = Vector2(0, 60)
+	check_button.add_theme_font_size_override("font_size", 23)
 	check_button.pressed.connect(_check_answer)
 	layout.add_child(check_button)
 
 	var reset_button := Button.new()
-	reset_button.text = "پاک کردن"
-	reset_button.custom_minimum_size = Vector2(0, 54)
+	reset_button.text = "پاک کردن پاسخ"
+	reset_button.custom_minimum_size = Vector2(0, 50)
 	reset_button.pressed.connect(_reset_answer)
 	layout.add_child(reset_button)
 
 	status_label = Label.new()
 	status_label.text = "راهنما: " + target_hint
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status_label.add_theme_font_size_override("font_size", 19)
+	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status_label.add_theme_font_size_override("font_size", 18)
 	layout.add_child(status_label)
 
 	next_button = Button.new()
 	next_button.text = "مرحله بعد"
-	next_button.custom_minimum_size = Vector2(0, 60)
-	next_button.add_theme_font_size_override("font_size", 24)
+	next_button.custom_minimum_size = Vector2(0, 58)
+	next_button.add_theme_font_size_override("font_size", 23)
 	next_button.visible = false
 	next_button.pressed.connect(_on_next_pressed)
 	layout.add_child(next_button)
 
 	var levels_button := Button.new()
 	levels_button.text = "بازگشت به انتخاب مرحله"
-	levels_button.custom_minimum_size = Vector2(0, 52)
+	levels_button.custom_minimum_size = Vector2(0, 50)
 	levels_button.pressed.connect(_on_levels_pressed)
 	layout.add_child(levels_button)
 
 	UITheme.apply_screen(self)
+
+func _make_card() -> PanelContainer:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = UITheme.SURFACE
+	style.corner_radius_top_left = 16
+	style.corner_radius_top_right = 16
+	style.corner_radius_bottom_left = 16
+	style.corner_radius_bottom_right = 16
+	style.content_margin_left = 14
+	style.content_margin_right = 14
+	style.content_margin_top = 14
+	style.content_margin_bottom = 14
+	panel.add_theme_stylebox_override("panel", style)
+	return panel
 
 func _refresh_hint_buttons() -> void:
 	hint_letter_button.disabled = level_completed
