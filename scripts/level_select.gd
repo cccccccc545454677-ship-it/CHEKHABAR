@@ -2,6 +2,7 @@ extends Control
 
 const TOTAL_LEVELS := 5000
 const COLUMNS := 4
+const PROGRESS_PATH := "user://che_khabar_progress.cfg"
 
 func _ready() -> void:
 	var background := ColorRect.new()
@@ -40,13 +41,14 @@ func _ready() -> void:
 	grid.add_theme_constant_override("v_separation", 12)
 	scroll.add_child(grid)
 
+	var unlocked_level := _load_unlocked_level()
 	for level in range(1, TOTAL_LEVELS + 1):
 		var button := Button.new()
 		button.text = str(level)
 		button.custom_minimum_size = Vector2(72, 64)
 		button.add_theme_font_size_override("font_size", 20)
-		button.disabled = level != 1
-		if level == 1:
+		button.disabled = level > unlocked_level
+		if level <= unlocked_level:
 			button.pressed.connect(_on_level_pressed.bind(level))
 		grid.add_child(button)
 
