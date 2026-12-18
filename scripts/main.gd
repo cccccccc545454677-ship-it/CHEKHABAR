@@ -58,6 +58,13 @@ func _ready() -> void:
 	profile_button.pressed.connect(_on_profile_pressed)
 	layout.add_child(profile_button)
 
+	var settings_button := Button.new()
+	settings_button.text = "تنظیمات"
+	settings_button.custom_minimum_size = Vector2(0, 58)
+	settings_button.add_theme_font_size_override("font_size", 22)
+	settings_button.pressed.connect(_on_settings_pressed)
+	layout.add_child(settings_button)
+
 	var status := Label.new()
 	status.name = "Status"
 	status.text = "به بازی چه خبر خوش آمدی!"
@@ -72,3 +79,6 @@ func _on_start_pressed() -> void:
 
 func _on_profile_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/profile.tscn")
+
+func _on_settings_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/settings.tscn")
