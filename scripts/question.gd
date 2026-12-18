@@ -373,9 +373,9 @@ func _complete_current_level(message: String) -> void:
 		return
 	level_completed = true
 	status_label.text = message
-	var newly_completed := LevelProgressScript.complete_level(current_level)
-	if newly_completed:
-		Economy.add_coins(Economy.LEVEL_REWARD, "level_reward_" + str(current_level))
+	var newly_completed := Economy.complete_level(current_level)
+	if not newly_completed:
+		status_label.text = "این مرحله قبلاً ثبت شده یا ذخیره‌سازی ناموفق بود."
 	score_label.text = "امتیاز: " + str(LevelProgressScript.get_score())
 	coins_label.text = "سکه: " + str(Economy.get_balance())
 	if current_level < 1000:
