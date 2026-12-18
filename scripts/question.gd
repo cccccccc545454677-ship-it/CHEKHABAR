@@ -431,6 +431,59 @@ func _on_levels_pressed() -> void:
 func _show_coin_shop() -> void:
 	var shop := AcceptDialog.new()
 	shop.title = "فروشگاه سکه"
-	shop.dialog_text = "بسته‌های سکه:\n۱۰۰ سکه — ۱٬۰۰۰٬۰۰۰ تومان\n۵۰۰ سکه — ۵٬۰۰۰٬۰۰۰ تومان\n۱٬۰۰۰ سکه — ۱۰٬۰۰۰٬۰۰۰ تومان\n۵٬۰۰۰ سکه — ۵۰٬۰۰۰٬۰۰۰ تومان\n۱۰٬۰۰۰ سکه — ۱۰۰٬۰۰۰٬۰۰۰ تومان\n\nپرداخت واقعی هنوز متصل نیست؛ خرید در این نسخه انجام نمی‌شود."
+	shop.dialog_text = ""
+	shop.min_size = Vector2i(340, 520)
+
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 10)
+	shop.add_child(content)
+
+	var balance := Label.new()
+	balance.text = "موجودی فعلی: %d سکه" % Economy.get_balance()
+	balance.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	balance.add_theme_font_size_override("font_size", 21)
+	content.add_child(balance)
+
+	var intro := Label.new()
+	intro.text = "بسته موردنظرت را انتخاب کن"
+	intro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	intro.add_theme_font_size_override("font_size", 18)
+	content.add_child(intro)
+
+	var packages := [
+		{"coins": 100, "price": "۱٬۰۰۰٬۰۰۰ تومان"},
+		{"coins": 500, "price": "۵٬۰۰۰٬۰۰۰ تومان"},
+		{"coins": 1000, "price": "۱۰٬۰۰۰٬۰۰۰ تومان"},
+		{"coins": 5000, "price": "۵۰٬۰۰۰٬۰۰۰ تومان"},
+		{"coins": 10000, "price": "۱۰۰٬۰۰۰٬۰۰۰ تومان"}
+	]
+
+	for item in packages:
+		var row := _make_card()
+		content.add_child(row)
+		var row_layout := HBoxContainer.new()
+		row_layout.add_theme_constant_override("separation", 8)
+		row.add_child(row_layout)
+
+		var package_label := Label.new()
+		package_label.text = "%s سکه\n%s" % [str(item["coins"]), str(item["price"])]
+		package_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		package_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		package_label.add_theme_font_size_override("font_size", 17)
+		row_layout.add_child(package_label)
+
+		var buy_button := Button.new()
+		buy_button.text = "به‌زودی"
+		buy_button.disabled = true
+		buy_button.custom_minimum_size = Vector2(90, 48)
+		row_layout.add_child(buy_button)
+
+	var notice := Label.new()
+	notice.text = "پرداخت واقعی هنوز به فروشگاه متصل نشده است.\nفعلاً خرید غیرفعال است و هیچ پولی دریافت نمی‌شود."
+	notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	notice.add_theme_font_size_override("font_size", 15)
+	content.add_child(notice)
+
 	add_child(shop)
 	shop.popup_centered()
