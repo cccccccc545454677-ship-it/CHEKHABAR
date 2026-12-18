@@ -39,7 +39,7 @@ func _ready() -> void:
 	margins.add_child(content)
 
 	var title := Label.new()
-	title.text = "انتخاب مرحله"
+	title.text = "چه خبر"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 32)
 	content.add_child(title)
@@ -116,7 +116,7 @@ func _refresh_page() -> void:
 	var total_pages := int(ceil(float(TOTAL_LEVELS) / LEVELS_PER_PAGE))
 	page_label.text = "صفحه %d از %d" % [current_page + 1, total_pages]
 	previous_button.disabled = current_page == 0
-	next_button.disabled = (current_page + 1) * LEVELS_PER_PAGE >= unlocked_level or current_page >= total_pages - 1
+	next_button.disabled = current_page >= total_pages - 1
 
 func _on_previous_page() -> void:
 	if current_page > 0:
@@ -124,8 +124,8 @@ func _on_previous_page() -> void:
 		_refresh_page()
 
 func _on_next_page() -> void:
-	var last_unlocked_page := int((unlocked_level - 1) / LEVELS_PER_PAGE)
-	if current_page < last_unlocked_page:
+	var total_pages := int(ceil(float(TOTAL_LEVELS) / LEVELS_PER_PAGE))
+	if current_page < total_pages - 1:
 		current_page += 1
 		_refresh_page()
 
