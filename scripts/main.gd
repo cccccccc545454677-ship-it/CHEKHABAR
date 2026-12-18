@@ -3,6 +3,8 @@ extends Control
 const UITheme = preload("res://scripts/ui_theme.gd")
 
 func _ready() -> void:
+	# قفل‌کردن جهت نمایش روی حالت عمودی هنگام اجرای بازی در اندروید.
+	DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
 	# تصویر باغ سبز؛ بدون آدم، شخصیت یا دکمه بازیکنان.
 	var garden := TextureRect.new()
 	garden.texture = load("res://assets/garden_bg.svg")
