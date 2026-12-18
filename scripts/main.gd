@@ -3,18 +3,12 @@ extends Control
 const UITheme = preload("res://scripts/ui_theme.gd")
 
 func _ready() -> void:
-	# باغ ساده و روشن؛ بدون شخصیت و نوشته یا دکمه اضافی.
-	var sky := ColorRect.new()
-	sky.color = Color("#78DDF5")
-	sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(sky)
-
-	var garden := ColorRect.new()
-	garden.color = Color("#319B42")
-	garden.anchor_left = 0.0
-	garden.anchor_top = 0.58
-	garden.anchor_right = 1.0
-	garden.anchor_bottom = 1.0
+	# تصویر باغ سبز؛ بدون آدم، شخصیت یا دکمه بازیکنان.
+	var garden := TextureRect.new()
+	garden.texture = load("res://assets/garden_bg.svg")
+	garden.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	garden.stretch_mode = TextureRect.STRETCH_SCALE
+	garden.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(garden)
 
 	var center := CenterContainer.new()
