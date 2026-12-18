@@ -40,6 +40,4 @@ func _ready() -> void:
 	layout.add_child(status)
 
 func _on_start_pressed() -> void:
-	var status := get_node_or_null("Status")
-	if status:
-		status.text = "صفحه شروع آماده است؛ مرحله‌های بازی در حال ساخت هستند."
+	get_tree().change_scene_to_file("res://scenes/level_select.tscn")
