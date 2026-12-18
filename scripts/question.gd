@@ -10,10 +10,13 @@ var letter_buttons: Array[Button] = []
 var current_level := 1
 var target_answer := ""
 var target_letters: Array = []
+var target_hint := ""
+var level_completed := false
 
 func _ready() -> void:
 	current_level = int(get_tree().root.get_meta("selected_level", 1))
 	if not _load_stage():
+		_show_load_error()
 		return
 	_build_screen()
 
@@ -21,18 +24,46 @@ func _load_stage() -> bool:
 	if not FileAccess.file_exists(STAGES_PATH):
 		push_error("فایل مراحل پیدا نشد: " + STAGES_PATH)
 		return false
+
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(STAGES_PATH))
 	if typeof(parsed) != TYPE_DICTIONARY or not parsed.has("stages"):
 		push_error("ساختار فایل مراحل معتبر نیست.")
 		return false
+
 	for stage in parsed["stages"]:
 		if int(stage.get("level", -1)) == current_level:
 			target_answer = str(stage.get("answer", ""))
 			target_letters = stage.get("letters", [])
-			return target_answer != "" and target_letters.size() >= target_answer.length()
-	status_label = null
+			target_hint = str(stage.get("hint", ""))
+			if target_answer.is_empty() or typeof(target_letters) != TYPE_ARRAY:
+				return false
+			if not _letters_can_make_answer():
+				push_error("حروف مرحله برای ساخت پاسخ کافی نیست: " + str(current_level))
+				return false
+			return true
+
 	push_error("برای این شماره هنوز سؤال ثبت نشده است: " + str(current_level))
 	return false
+
+func _letters_can_make_answer() -> bool:
+	var available := {}
+	for value in target_letters:
+		var letter := str(value)
+		available[letter] = int(available.get(letter, 0)) + 1
+	for value in target_answer.split("", false):
+		var letter := str(value)
+		if int(available.get(letter, 0)) <= 0:
+			return false
+		available[letter] = int(available[letter]) - 1
+	return true
+
+func _show_load_error() -> void:
+	var message := Label.new()
+	message.text = "بارگذاری مرحله با خطا روبه‌رو شد. لطفاً بازی را دوباره اجرا کن."
+	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	message.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(message)
 
 func _build_screen() -> void:
 	var background := ColorRect.new()
@@ -98,20 +129,13 @@ func _build_screen() -> void:
 	layout.add_child(reset_button)
 
 	status_label = Label.new()
-	status_label.text = "راهنما: " + _get_stage_hint()
+	status_label.text = "راهنما: " + target_hint
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status_label.add_theme_font_size_override("font_size", 19)
 	layout.add_child(status_label)
 
-func _get_stage_hint() -> String:
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(STAGES_PATH))
-	for stage in parsed["stages"]:
-		if int(stage.get("level", -1)) == current_level:
-			return str(stage.get("hint", ""))
-	return ""
-
 func _on_letter_pressed(letter: String, button: Button) -> void:
-	if selected_letters.size() >= target_answer.length() or button.disabled:
+	if level_completed or selected_letters.size() >= target_answer.length() or button.disabled:
 		return
 	selected_letters.append(letter)
 	button.disabled = true
@@ -125,19 +149,22 @@ func _update_answer_display() -> void:
 		answer_label.text = "   ".join(PackedStringArray(parts))
 
 func _check_answer() -> void:
+	if level_completed:
+		return
 	if selected_letters.size() != target_answer.length():
 		status_label.text = "اول همه جایگاه‌ها را پر کن."
 		return
-	var answer := ""
-	for letter in selected_letters:
-		answer += letter
+	var answer := "".join(PackedStringArray(selected_letters))
 	if answer == target_answer:
+		level_completed = true
 		status_label.text = "آفرین! جواب درست است."
 		LevelProgressScript.complete_level(current_level)
 	else:
 		status_label.text = "جواب درست نیست؛ دوباره تلاش کن."
 
 func _reset_answer() -> void:
+	if level_completed:
+		return
 	selected_letters.clear()
 	for button in letter_buttons:
 		button.disabled = false
