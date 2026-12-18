@@ -1,8 +1,10 @@
 extends Control
 
+const UITheme = preload("res://scripts/ui_theme.gd")
+
 func _ready() -> void:
 	var background := ColorRect.new()
-	background.color = Color("#171923")
+	background.color = UITheme.BACKGROUND
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
@@ -38,6 +40,7 @@ func _ready() -> void:
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status.add_theme_font_size_override("font_size", 20)
 	layout.add_child(status)
+	UITheme.apply_screen(self)
 
 func _on_start_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/level_select.tscn")
