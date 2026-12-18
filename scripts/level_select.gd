@@ -53,4 +53,5 @@ func _ready() -> void:
 		grid.add_child(button)
 
 func _on_level_pressed(level: int) -> void:
-	print("مرحله انتخاب شد: ", level)
+	get_tree().root.set_meta("selected_level", level)
+	get_tree().change_scene_to_file("res://scenes/question.tscn")
