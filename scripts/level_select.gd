@@ -1,12 +1,14 @@
 extends Control
 
+const UITheme = preload("res://scripts/ui_theme.gd")
+
 const LevelProgressScript = preload("res://scripts/level_progress.gd")
 const TOTAL_LEVELS := 1000
 const COLUMNS := 4
 
 func _ready() -> void:
 	var background := ColorRect.new()
-	background.color = Color("#171923")
+	background.color = UITheme.BACKGROUND
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
@@ -51,6 +53,8 @@ func _ready() -> void:
 		if level_number <= unlocked_level:
 			button.pressed.connect(_on_level_pressed.bind(level_number))
 		grid.add_child(button)
+
+	UITheme.apply_screen(self)
 
 func _on_level_pressed(level_number: int) -> void:
 	get_tree().root.set_meta("selected_level", level_number)
