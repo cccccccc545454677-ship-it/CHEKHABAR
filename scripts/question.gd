@@ -208,16 +208,24 @@ func _use_one_letter_hint() -> void:
 	if index >= target_answer.length():
 		status_label.text = "جای خالی باقی نمانده است."
 		return
+
+	var wanted := target_answer.substr(index, 1)
+	var matching_button: Button
+	for button in letter_buttons:
+		if not button.disabled and button.text == wanted:
+			matching_button = button
+			break
+	if matching_button == null:
+		status_label.text = "حرف موردنیاز در حروف باقی‌مانده پیدا نشد."
+		return
+
 	var id := "hint_letter_level_" + str(current_level)
 	if not Economy.spend_coins(HINT_ONE_LETTER_COST, id):
 		status_label.text = "سکه کافی نیست یا این راهنما قبلاً استفاده شده است."
 		return
-	var wanted := target_answer.substr(index, 1)
-	for button in letter_buttons:
-		if not button.disabled and button.text == wanted:
-			selected_letters.append(wanted)
-			button.disabled = true
-			break
+
+	selected_letters.append(wanted)
+	matching_button.disabled = true
 	coins_label.text = "سکه: " + str(Economy.get_balance())
 	_update_answer_display()
 	status_label.text = "یک حرف نمایش داده شد."
