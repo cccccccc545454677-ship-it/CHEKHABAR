@@ -260,6 +260,7 @@ func _build_screen() -> void:
 	layout.add_child(levels_button)
 
 	UITheme.apply_screen(self)
+	_refresh_hint_buttons()
 
 func _make_card() -> PanelContainer:
 	var panel := PanelContainer.new()
@@ -277,9 +278,17 @@ func _make_card() -> PanelContainer:
 	return panel
 
 func _refresh_hint_buttons() -> void:
-	hint_letter_button.disabled = level_completed
-	hint_remove_button.disabled = level_completed
-	hint_answer_button.disabled = level_completed
+	var letter_used := Economy.has_transaction("hint_letter_level_" + str(current_level))
+	var remove_used := Economy.has_transaction("hint_remove_level_" + str(current_level))
+	var answer_used := Economy.has_transaction("hint_answer_level_" + str(current_level))
+
+	hint_letter_button.disabled = level_completed or letter_used
+	hint_remove_button.disabled = level_completed or remove_used
+	hint_answer_button.disabled = level_completed or answer_used
+
+	hint_letter_button.text = "نمایش یک حرف  |  استفاده شد" if letter_used else "نمایش یک حرف  |  ۲۰ سکه"
+	hint_remove_button.text = "حذف حروف اضافی  |  استفاده شد" if remove_used else "حذف حروف اضافی  |  ۴۰ سکه"
+	hint_answer_button.text = "نمایش پاسخ کامل  |  استفاده شد" if answer_used else "نمایش پاسخ کامل  |  ۱۰۰ سکه"
 
 func _use_one_letter_hint() -> void:
 	if level_completed:
