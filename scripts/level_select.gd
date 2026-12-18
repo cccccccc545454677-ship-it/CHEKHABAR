@@ -4,7 +4,7 @@ const UITheme = preload("res://scripts/ui_theme.gd")
 
 const LevelProgressScript = preload("res://scripts/level_progress.gd")
 const TOTAL_LEVELS := 1000
-const COLUMNS := 4
+const COLUMNS := 3
 
 func _ready() -> void:
 	var background := ColorRect.new()
