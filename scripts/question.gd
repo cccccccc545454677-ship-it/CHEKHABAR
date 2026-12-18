@@ -15,6 +15,12 @@ var level_completed := false
 var next_button: Button
 var score_label: Label
 var coins_label: Label
+var hint_letter_button: Button
+var hint_remove_button: Button
+var hint_answer_button: Button
+const HINT_ONE_LETTER_COST := 20
+const HINT_REMOVE_EXTRA_COST := 40
+const HINT_FULL_ANSWER_COST := 100
 
 func _ready() -> void:
 	current_level = int(get_tree().root.get_meta("selected_level", 1))
@@ -136,6 +142,23 @@ func _build_screen() -> void:
 		letters_grid.add_child(button)
 		letter_buttons.append(button)
 
+	var hints_title := Label.new()
+	hints_title.text = "راهنماها"
+	hints_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layout.add_child(hints_title)
+	hint_letter_button = Button.new()
+	hint_letter_button.text = "نمایش یک حرف (۲۰ سکه)"
+	hint_letter_button.pressed.connect(_use_one_letter_hint)
+	layout.add_child(hint_letter_button)
+	hint_remove_button = Button.new()
+	hint_remove_button.text = "حذف حروف اضافی (۴۰ سکه)"
+	hint_remove_button.pressed.connect(_use_remove_extra_hint)
+	layout.add_child(hint_remove_button)
+	hint_answer_button = Button.new()
+	hint_answer_button.text = "نمایش پاسخ کامل (۱۰۰ سکه)"
+	hint_answer_button.pressed.connect(_use_full_answer_hint)
+	layout.add_child(hint_answer_button)
+
 	var check_button := Button.new()
 	check_button.text = "بررسی جواب"
 	check_button.custom_minimum_size = Vector2(0, 64)
@@ -169,6 +192,90 @@ func _build_screen() -> void:
 	levels_button.pressed.connect(_on_levels_pressed)
 	layout.add_child(levels_button)
 
+func _refresh_hint_buttons() -> void:
+	hint_letter_button.disabled = level_completed
+	hint_remove_button.disabled = level_completed
+	hint_answer_button.disabled = level_completed
+
+func _use_one_letter_hint() -> void:
+	if level_completed:
+		return
+	var index := selected_letters.size()
+	if index >= target_answer.length():
+		status_label.text = "جای خالی باقی نمانده است."
+		return
+	var id := "hint_letter_level_" + str(current_level)
+	if not Economy.spend_coins(HINT_ONE_LETTER_COST, id):
+		status_label.text = "سکه کافی نیست یا این راهنما قبلاً استفاده شده است."
+		return
+	var wanted := target_answer.substr(index, 1)
+	for button in letter_buttons:
+		if not button.disabled and button.text == wanted:
+			selected_letters.append(wanted)
+			button.disabled = true
+			break
+	coins_label.text = "سکه: " + str(Economy.get_balance())
+	_update_answer_display()
+	status_label.text = "یک حرف نمایش داده شد."
+	_refresh_hint_buttons()
+
+func _use_remove_extra_hint() -> void:
+	if level_completed:
+		return
+	var id := "hint_remove_level_" + str(current_level)
+	if not Economy.spend_coins(HINT_REMOVE_EXTRA_COST, id):
+		status_label.text = "سکه کافی نیست یا این راهنما قبلاً استفاده شده است."
+		return
+	var needed := {}
+	for index in range(target_answer.length()):
+		var letter := target_answer.substr(index, 1)
+		needed[letter] = int(needed.get(letter, 0)) + 1
+	for chosen in selected_letters:
+		needed[chosen] = int(needed.get(chosen, 0)) - 1
+	for button in letter_buttons:
+		if button.disabled:
+			continue
+		var letter := button.text
+		if int(needed.get(letter, 0)) > 0:
+			needed[letter] = int(needed[letter]) - 1
+		else:
+			button.disabled = true
+	coins_label.text = "سکه: " + str(Economy.get_balance())
+	status_label.text = "حروف اضافی حذف شدند."
+	_refresh_hint_buttons()
+
+func _use_full_answer_hint() -> void:
+	if level_completed:
+		return
+	var id := "hint_answer_level_" + str(current_level)
+	if not Economy.spend_coins(HINT_FULL_ANSWER_COST, id):
+		status_label.text = "سکه کافی نیست یا این راهنما قبلاً استفاده شده است."
+		return
+	selected_letters.clear()
+	for index in range(target_answer.length()):
+		selected_letters.append(target_answer.substr(index, 1))
+	for button in letter_buttons:
+		button.disabled = true
+	coins_label.text = "سکه: " + str(Economy.get_balance())
+	_update_answer_display()
+	_complete_current_level("پاسخ کامل نمایش داده شد؛ مرحله حل شد.")
+	_refresh_hint_buttons()
+
+func _complete_current_level(message: String) -> void:
+	if level_completed:
+		return
+	level_completed = true
+	status_label.text = message
+	var newly_completed := LevelProgressScript.complete_level(current_level)
+	if newly_completed:
+		Economy.add_coins(Economy.LEVEL_REWARD, "level_reward_" + str(current_level))
+	score_label.text = "امتیاز: " + str(LevelProgressScript.get_score())
+	coins_label.text = "سکه: " + str(Economy.get_balance())
+	if current_level < 1000:
+		next_button.visible = true
+	else:
+		status_label.text = "تبریک! همه ۱۰۰۰ مرحله را تمام کردی."
+
 func _on_letter_pressed(letter: String, button: Button) -> void:
 	if level_completed or selected_letters.size() >= target_answer.length() or button.disabled:
 		return
@@ -191,17 +298,8 @@ func _check_answer() -> void:
 		return
 	var answer := "".join(PackedStringArray(selected_letters))
 	if answer == target_answer:
-		level_completed = true
-		status_label.text = "آفرین! جواب درست است."
-		var newly_completed := LevelProgressScript.complete_level(current_level)
-		if newly_completed:
-			Economy.add_coins(Economy.LEVEL_REWARD, "level_reward_" + str(current_level))
-		score_label.text = "امتیاز: " + str(LevelProgressScript.get_score())
-		coins_label.text = "سکه: " + str(Economy.get_balance())
-		if current_level < 1000:
-			next_button.visible = true
-		else:
-			status_label.text = "تبریک! همه ۱۰۰۰ مرحله را تمام کردی."
+		_complete_current_level("آفرین! جواب درست است.")
+		_refresh_hint_buttons()
 	else:
 		status_label.text = "جواب درست نیست؛ دوباره تلاش کن."
 
