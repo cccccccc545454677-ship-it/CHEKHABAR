@@ -1,5 +1,7 @@
 extends Control
 
+const UITheme = preload("res://scripts/ui_theme.gd")
+
 const LevelProgressScript = preload("res://scripts/level_progress.gd")
 const STAGES_PATH := "res://data/stages.json"
 
@@ -76,7 +78,7 @@ func _show_load_error() -> void:
 
 func _build_screen() -> void:
 	var background := ColorRect.new()
-	background.color = Color("#171923")
+	background.color = UITheme.BACKGROUND
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
@@ -191,6 +193,8 @@ func _build_screen() -> void:
 	levels_button.custom_minimum_size = Vector2(0, 52)
 	levels_button.pressed.connect(_on_levels_pressed)
 	layout.add_child(levels_button)
+
+	UITheme.apply_screen(self)
 
 func _refresh_hint_buttons() -> void:
 	hint_letter_button.disabled = level_completed
