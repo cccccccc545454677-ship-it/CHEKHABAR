@@ -60,8 +60,10 @@ jobs:
           test -n "$RELEASE_KEYSTORE_BASE64"
           test -n "$RELEASE_KEYSTORE_PASSWORD"
           test -n "$RELEASE_KEY_ALIAS"
-          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/che-khabar-release.keystore"
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --ignore-garbage --decode > "$RUNNER_TEMP/che-khabar-release.keystore"
           test -s "$RUNNER_TEMP/che-khabar-release.keystore"
+          keytool -list -keystore "$RUNNER_TEMP/che-khabar-release.keystore" -storepass "$RELEASE_KEYSTORE_PASSWORD" -alias "$RELEASE_KEY_ALIAS" >/dev/null
+          echo "Release keystore decoded and verified."
 
       - name: Export signed release APK
         env:
