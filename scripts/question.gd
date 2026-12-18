@@ -122,13 +122,15 @@ func _update_answer_display() -> void:
 	for i in range(target_answer.length() - selected_letters.size()):
 		parts.append("＿")
 	if answer_label:
-		answer_label.text = "   ".join(parts)
+		answer_label.text = "   ".join(PackedStringArray(parts))
 
 func _check_answer() -> void:
 	if selected_letters.size() != target_answer.length():
 		status_label.text = "اول همه جایگاه‌ها را پر کن."
 		return
-	var answer := "".join(selected_letters)
+	var answer := ""
+	for letter in selected_letters:
+		answer += letter
 	if answer == target_answer:
 		status_label.text = "آفرین! جواب درست است."
 		LevelProgressScript.complete_level(current_level)
