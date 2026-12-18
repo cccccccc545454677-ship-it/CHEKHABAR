@@ -1,31 +1,51 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="1280" viewBox="0 0 720 1280">
 <defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#138ee8"/><stop offset=".65" stop-color="#9deeff"/><stop offset="1" stop-color="#e6fbff"/></linearGradient>
- <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#78d944"/><stop offset="1" stop-color="#167b2c"/></linearGradient>
- <linearGradient id="path" x2="0" y2="1"><stop stop-color="#f5d69a"/><stop offset="1" stop-color="#b9783c"/></linearGradient>
- <radialGradient id="water"><stop stop-color="#b7faff"/><stop offset="1" stop-color="#087dcc"/></radialGradient>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0788e8"/><stop offset=".58" stop-color="#58c9f5"/><stop offset="1" stop-color="#d8f8ff"/></linearGradient>
+ <linearGradient id="mount" x2="0" y2="1"><stop stop-color="#65b7ed"/><stop offset="1" stop-color="#167cae"/></linearGradient>
+ <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#91e83f"/><stop offset="1" stop-color="#239638"/></linearGradient>
+ <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#ffe4ae"/><stop offset="1" stop-color="#c88a50"/></linearGradient>
+ <radialGradient id="water"><stop stop-color="#a8f8ff"/><stop offset=".45" stop-color="#28b9f4"/><stop offset="1" stop-color="#0872bd"/></radialGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#ffc45c"/><stop offset="1" stop-color="#b75b21"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
 </defs>
 <rect width="720" height="1280" fill="url(#sky)"/>
-<g fill="#fff" opacity=".9"><ellipse cx="90" cy="145" rx="90" ry="38"/><ellipse cx="145" cy="125" rx="70" ry="55"/><ellipse cx="620" cy="180" rx="110" ry="48"/><ellipse cx="575" cy="145" rx="70" ry="55"/></g>
-<path d="M0 530L130 350 245 500 380 300 535 500 650 350 720 470V800H0Z" fill="#4aa6d8"/>
-<path d="M0 590L155 430 280 580 430 390 585 575 720 430V850H0Z" fill="#258b9f"/>
-<rect y="570" width="720" height="710" fill="url(#grass)"/>
-<g fill="#176f2d"><ellipse cx="110" cy="690" rx="145" ry="95"/><ellipse cx="610" cy="690" rx="155" ry="100"/><ellipse cx="355" cy="670" rx="240" ry="70"/></g>
-<g fill="#43b83e"><circle cx="70" cy="530" r="105"/><circle cx="130" cy="500" r="95"/><circle cx="45" cy="610" r="80"/><circle cx="650" cy="520" r="110"/><circle cx="585" cy="490" r="90"/><circle cx="690" cy="610" r="75"/></g>
-<g fill="#77d83e"><circle cx="75" cy="490" r="55"/><circle cx="145" cy="470" r="60"/><circle cx="620" cy="470" r="58"/><circle cx="680" cy="535" r="48"/></g>
-<path d="M250 1280L300 900Q360 820 420 900L470 1280Z" fill="url(#path)"/>
-<path d="M0 980Q180 890 260 950L235 1280H0Z" fill="#d8a56b" opacity=".55"/>
-<path d="M720 980Q540 890 460 950L485 1280H720Z" fill="#d8a56b" opacity=".55"/>
-<g stroke="#6b3a1c" stroke-width="12" fill="#a85a27">
- <path d="M115 780V610M85 780H145M575 780V610M545 780H605"/>
- <path d="M80 700H150M540 700H610"/>
+<g fill="#fff" opacity=".92"><ellipse cx="70" cy="92" rx="72" ry="33"/><ellipse cx="112" cy="68" rx="50" ry="49"/><ellipse cx="158" cy="95" rx="55" ry="27"/><ellipse cx="565" cy="96" rx="65" ry="35"/><ellipse cx="610" cy="66" rx="48" ry="48"/><ellipse cx="663" cy="99" rx="55" ry="27"/></g>
+<path d="M0 620L130 360 245 520 370 300 515 520 625 360 720 550V850H0Z" fill="#3195c6" opacity=".8"/>
+<path d="M0 650L155 440 280 600 420 410 570 600 720 440V850H0Z" fill="url(#mount)"/>
+<path d="M0 670L155 510 280 640 420 500 570 645 720 520V850H0Z" fill="#1e789e" opacity=".5"/>
+<rect y="620" width="720" height="660" fill="url(#grass)"/>
+<path d="M0 900Q170 800 360 860Q550 800 720 900V1060H0Z" fill="#5bc93b"/>
+<!-- trees and trunks -->
+<g stroke="#87401e" stroke-width="24" stroke-linecap="round" fill="none"><path d="M45 800V520M45 620L8 560M45 640L95 565"/><path d="M675 800V520M675 620L625 560M675 640L712 565"/></g>
+<g fill="#269c35" stroke="#16852b" stroke-width="5">
+ <circle cx="34" cy="490" r="95"/><circle cx="105" cy="455" r="90"/><circle cx="20" cy="590" r="75"/><circle cx="130" cy="570" r="75"/>
+ <circle cx="690" cy="490" r="95"/><circle cx="615" cy="455" r="90"/><circle cx="700" cy="590" r="75"/><circle cx="590" cy="570" r="75"/>
 </g>
-<g fill="#ffd55a"><circle cx="115" cy="600" r="24"/><circle cx="575" cy="600" r="24"/></g>
-<ellipse cx="360" cy="930" rx="190" ry="65" fill="#e9d6a8" stroke="#fff0c6" stroke-width="14"/>
-<ellipse cx="360" cy="930" rx="158" ry="43" fill="url(#water)" stroke="#2685b8" stroke-width="8"/>
-<path d="M360 930Q325 845 360 815Q395 845 360 930M360 930Q300 865 325 845M360 930Q420 865 395 845" fill="none" stroke="#d5ffff" stroke-width="10" stroke-linecap="round"/>
-<g fill="#fff"><circle cx="360" cy="812" r="8"/><circle cx="330" cy="846" r="7"/><circle cx="390" cy="846" r="7"/></g>
-<g fill="#ffdf4c"><circle cx="70" cy="1110" r="12"/><circle cx="140" cy="1170" r="10"/><circle cx="590" cy="1120" r="12"/><circle cx="660" cy="1180" r="10"/></g>
-<g fill="#fff"><circle cx="35" cy="1190" r="11"/><circle cx="180" cy="1080" r="9"/><circle cx="545" cy="1085" r="9"/><circle cx="690" cy="1100" r="10"/></g>
-<g fill="#ec55a6"><circle cx="95" cy="1060" r="10"/><circle cx="625" cy="1050" r="10"/><circle cx="250" cy="1160" r="8"/><circle cx="475" cy="1160" r="8"/></g>
+<g fill="#65d83e"><circle cx="30" cy="460" r="52"/><circle cx="105" cy="430" r="50"/><circle cx="90" cy="555" r="42"/><circle cx="690" cy="460" r="52"/><circle cx="615" cy="430" r="50"/><circle cx="630" cy="555" r="42"/></g>
+<!-- flower beds -->
+<g fill="#228c36"><path d="M0 870Q130 790 265 875L245 950H0Z"/><path d="M720 870Q590 790 455 875L475 950H720Z"/></g>
+<g>
+ <g fill="#ff5c9d"><circle cx="32" cy="860" r="13"/><circle cx="82" cy="835" r="12"/><circle cx="142" cy="870" r="13"/><circle cx="205" cy="840" r="12"/><circle cx="515" cy="845" r="12"/><circle cx="580" cy="870" r="13"/><circle cx="645" cy="835" r="12"/><circle cx="695" cy="860" r="13"/></g>
+ <g fill="#fff6e2"><circle cx="58" cy="895" r="12"/><circle cx="115" cy="900" r="12"/><circle cx="185" cy="890" r="12"/><circle cx="535" cy="900" r="12"/><circle cx="605" cy="895" r="12"/><circle cx="665" cy="900" r="12"/></g>
+ <g fill="#ffcf32"><circle cx="90" cy="870" r="9"/><circle cx="160" cy="850" r="9"/><circle cx="560" cy="855" r="9"/><circle cx="635" cy="870" r="9"/></g>
+</g>
+<!-- lamps -->
+<g stroke="#142b4b" stroke-width="9" fill="none"><path d="M112 910V710M92 910H132M608 910V710M588 910H628"/></g>
+<g fill="#ffd34e" stroke="#142b4b" stroke-width="7"><path d="M91 710L100 675H124L133 710Z"/><rect x="96" y="710" width="32" height="48" rx="8"/><path d="M587 710L596 675H620L629 710Z"/><rect x="592" y="710" width="32" height="48" rx="8"/></g>
+<g fill="#fff7ae" opacity=".9"><rect x="103" y="718" width="18" height="32" rx="6"/><rect x="599" y="718" width="18" height="32" rx="6"/></g>
+<!-- benches -->
+<g stroke="#252b36" stroke-width="10" stroke-linejoin="round"><path d="M32 970V910Q32 890 52 890H172Q192 890 192 910V970" fill="none"/><path d="M28 925H196M28 947H196M48 900H178" stroke="#e9a23c" stroke-width="16"/><path d="M50 970L38 1005M172 970L185 1005" fill="none"/><path d="M528 970V910Q528 890 548 890H668Q688 890 688 910V970" fill="none"/><path d="M524 925H692M524 947H692M544 900H674" stroke="#e9a23c" stroke-width="16"/><path d="M546 970L535 1005M668 970L680 1005" fill="none"/></g>
+<!-- paved fountain plaza and path -->
+<path d="M240 1280L285 1015Q360 950 435 1015L480 1280Z" fill="url(#stone)" stroke="#d19a61" stroke-width="8"/>
+<g stroke="#b87b45" stroke-width="4" opacity=".6"><path d="M270 1120H450M258 1190H462M247 1250H473"/><path d="M310 1020L280 1280M410 1020L440 1280"/></g>
+<ellipse cx="360" cy="1050" rx="245" ry="105" fill="#8a542d" opacity=".3" filter="url(#shadow)"/>
+<ellipse cx="360" cy="1030" rx="235" ry="92" fill="#f3d9a8" stroke="#fff1d1" stroke-width="13"/>
+<ellipse cx="360" cy="1028" rx="198" ry="67" fill="url(#water)" stroke="#c9e8e9" stroke-width="9"/>
+<ellipse cx="360" cy="1030" rx="165" ry="47" fill="none" stroke="#8beaff" stroke-width="4" opacity=".75"/>
+<!-- small fountain jets only: no waterfall -->
+<g fill="none" stroke="#d9ffff" stroke-width="8" stroke-linecap="round"><path d="M360 1022Q330 980 345 970"/><path d="M360 1022Q390 980 375 970"/><path d="M360 1022Q360 985 360 978"/></g>
+<g fill="#fff"><circle cx="345" cy="970" r="6"/><circle cx="375" cy="970" r="6"/><circle cx="360" cy="978" r="6"/></g>
+<g fill="#f4dc62"><circle cx="55" cy="1110" r="10"/><circle cx="150" cy="1185" r="9"/><circle cx="570" cy="1110" r="10"/><circle cx="665" cy="1185" r="9"/></g>
+<g fill="#fff"><circle cx="30" cy="1205" r="10"/><circle cx="190" cy="1125" r="8"/><circle cx="530" cy="1125" r="8"/><circle cx="690" cy="1205" r="10"/></g>
+<g fill="#f04c9b"><circle cx="95" cy="1080" r="9"/><circle cx="625" cy="1080" r="9"/><circle cx="250" cy="1190" r="7"/><circle cx="470" cy="1190" r="7"/></g>
 </svg>
